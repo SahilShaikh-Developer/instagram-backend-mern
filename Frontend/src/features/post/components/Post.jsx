@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { Link } from "react-router";
 
 const Post = ({user,post,onToggleLike}) => {
   const [liking, setLiking] = useState(false);
@@ -29,15 +30,20 @@ const Post = ({user,post,onToggleLike}) => {
 
   return (
     <div className="post">
-      <div className="user">
-        <div className="img-wrapper">
-          <img
-            src={user.profileImage}
-            alt=""
-          />
+      <Link
+        className="user-link"
+        to={`/profile/${encodeURIComponent(post.user.username)}`}
+      >
+        <div className="user">
+          <div className="img-wrapper">
+            <img
+              src={user.profileImage}
+              alt=""
+            />
+          </div>
+          <p>{user.username}</p>
         </div>
-        <p>{user.username}</p>
-      </div>
+      </Link>
       <img
         src={post.imgUrl}
         alt=""

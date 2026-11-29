@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import "../button.scss";
 import "../nav.scss";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useAuth } from "../../auth/hooks/useAuth";
 
 const Nav = () => {
 
     const navigate = useNavigate()
-    const { loading, handleLogout } = useAuth()
+    const { user, loading, handleLogout } = useAuth()
     const [error, setError] = useState("")
 
     const handleLogoutClick = async () => {
@@ -24,6 +24,17 @@ const Nav = () => {
     <nav className="nav-bar">
       <p>Insta</p>
       <div>
+        {user?.username && (
+          <>
+            <Link
+              to={`/profile/${encodeURIComponent(user.username)}`}
+              className="button primary-button"
+              style={{ textDecoration: "none" }}
+            >
+              Profile
+            </Link>{" "}
+          </>
+        )}
         <button onClick={()=>{
 
           navigate("/create-post")
