@@ -24,6 +24,38 @@
             padding-block: 0.5rem;
             
 
+            .post-header{
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+            }
+
+            .follow-btn{
+                padding: 0.35rem 0.85rem;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                background-color: #d20c3d;
+                color: rgb(255, 245, 236);
+                font-size: 0.85rem;
+                font-weight: 600;
+                cursor: pointer;
+
+                &.following{
+                    background-color: transparent;
+                }
+
+                &:disabled{
+                    opacity: 0.6;
+                    cursor: not-allowed;
+                }
+            }
+
+            .follow-error{
+                color: #ff6b6b;
+                font-size: 0.85rem;
+            }
+
             .user-link{
                 color: inherit;
                 text-decoration: none;

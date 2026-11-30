@@ -2,13 +2,14 @@ import React, { useEffect, useState } from "react";
 import "../style/feed.scss"
 import Post from "../components/Post";
 import { usePost } from "../hooks/use.post";
+import { useAuth } from "../../auth/hooks/useAuth";
 import Nav from "../../shared/components/Nav";
 
 
 
 const Feed = () => {
-       
-   const { feed , handleGetFeed , loading, handleToggleLike} = usePost()
+   const { user } = useAuth();
+   const { feed , handleGetFeed , loading, handleToggleLike, handleToggleFollow} = usePost()
    const [error, setError] = useState("")
 
    const handleRetry = async () => {
@@ -68,7 +69,7 @@ const Feed = () => {
       <div className="feed">
         <div className="posts">
         {feed.map(post=>{
-          return <Post key={post._id} user={post.user} post={post} onToggleLike={handleToggleLike}/>
+          return <Post key={post._id} user={post.user} post={post} onToggleLike={handleToggleLike} onToggleFollow={handleToggleFollow} currentUsername={user?.username}/>
         })}
         </div>
       </div>

@@ -1,5 +1,6 @@
-import { useCallback, useContext } from "react";
+import { useCallback, useContext, useRef } from "react";
 import { createPost, getFeed, likePost, unlikePost } from "../services/post.api";
+import { followUser, unfollowUser } from "../../profile/services/profile.api";
 import { PostContext } from "../post.context";
 
 function updatePostInFeed(prev, postId, transform) {
@@ -13,6 +14,27 @@ function updatePostInFeed(prev, postId, transform) {
     }
     changed = true;
     return transform(item);
+  });
+  return changed ? next : prev;
+}
+
+function updateAuthorFollowInFeed(prev, username, isFollowing) {
+  if (!prev) {
+    return prev;
+  }
+  let changed = false;
+  const next = prev.map((item) => {
+    if (!item.user || item.user.username !== username) {
+      return item;
+    }
+    changed = true;
+    return {
+      ...item,
+      user: {
+        ...item.user,
+        isFollowing,
+      },
+    };
   });
   return changed ? next : prev;
 }
@@ -31,6 +53,7 @@ export const usePost = () => {
   const context = useContext(PostContext);
 
   const { loading, setloading, post, setpost, feed, setFeed } = context;
+  const inFlightFollowsRef = useRef(new Set());
 
   const runPostAction = useCallback(
     async (requestFn, onSuccess) => {
@@ -100,5 +123,40 @@ export const usePost = () => {
     [setFeed],
   );
 
-  return { loading, feed, post, handleGetFeed ,handleCreatePost, handleToggleLike};
+  const handleToggleFollow = useCallback(
+    async (username, shouldFollow) => {
+      if (!username || inFlightFollowsRef.current.has(username)) {
+        return { success: false, ignored: true };
+      }
+
+      inFlightFollowsRef.current.add(username);
+
+      setFeed((prev) =>
+        updateAuthorFollowInFeed(prev, username, shouldFollow),
+      );
+
+      try {
+        const data = shouldFollow
+          ? await followUser(username)
+          : await unfollowUser(username);
+
+        setFeed((prev) =>
+          updateAuthorFollowInFeed(prev, username, data.isFollowing),
+        );
+
+        return { success: true };
+      } catch (err) {
+        setFeed((prev) =>
+          updateAuthorFollowInFeed(prev, username, !shouldFollow),
+        );
+
+        return { success: false, message: getPostErrorMessage(err) };
+      } finally {
+        inFlightFollowsRef.current.delete(username);
+      }
+    },
+    [setFeed],
+  );
+
+  return { loading, feed, post, handleGetFeed ,handleCreatePost, handleToggleLike, handleToggleFollow};
 };

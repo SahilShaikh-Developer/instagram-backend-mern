@@ -4,6 +4,7 @@ const ImageKit = require("@imagekit/nodejs");
 const { toFile } = require("@imagekit/nodejs");
 const jwt = require("jsonwebtoken");
 const likeModel = require("../models/like.model");
+const followModel = require("../models/follow.model");
 
 const imageKit = new ImageKit({
   privateKey: process.env.IMAGEKIT_PRIVATE_KEY,
@@ -163,8 +164,15 @@ async function getFeedController(req, res) {
   }
 
   const postIds = posts.map((post) => post._id);
+  const authorUsernames = [
+    ...new Set(
+      posts
+        .map((post) => post.user?.username)
+        .filter((username) => username && username !== user.username),
+    ),
+  ];
 
-  const [likeCounts, userLikes] = await Promise.all([
+  const [likeCounts, userLikes, userFollows] = await Promise.all([
     likeModel.aggregate([
       { $match: { post: { $in: postIds } } },
       { $group: { _id: "$post", count: { $sum: 1 } } },
@@ -173,15 +181,33 @@ async function getFeedController(req, res) {
       .find({ post: { $in: postIds }, user: user.username })
       .select("post -_id")
       .lean(),
+    authorUsernames.length > 0
+      ? followModel
+          .find({
+            follower: user.username,
+            followee: { $in: authorUsernames },
+          })
+          .select("followee -_id")
+          .lean()
+      : Promise.resolve([]),
   ]);
 
   const likesCountMap = new Map(
     likeCounts.map((entry) => [entry._id.toString(), entry.count]),
   );
   const likedPostIds = new Set(userLikes.map((entry) => entry.post.toString()));
+  const followedAuthors = new Set(userFollows.map((entry) => entry.followee));
 
   const enrichedPosts = posts.map((post) => ({
     ...post,
+    user: post.user
+      ? {
+          ...post.user,
+          isFollowing:
+            post.user.username !== user.username &&
+            followedAuthors.has(post.user.username),
+        }
+      : null,
     isLiked: likedPostIds.has(post._id.toString()),
     likesCount: likesCountMap.get(post._id.toString()) || 0,
   }));

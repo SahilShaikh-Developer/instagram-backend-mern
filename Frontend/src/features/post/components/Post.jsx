@@ -1,10 +1,28 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
-const Post = ({user,post,onToggleLike}) => {
+const Post = ({user,post,onToggleLike,onToggleFollow,currentUsername}) => {
   const [liking, setLiking] = useState(false);
   const [likeError, setLikeError] = useState("");
   const likingRef = useRef(false);
+  const [following, setFollowing] = useState(false);
+  const [followError, setFollowError] = useState("");
+  const followingRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const canFollow = Boolean(
+    post.user &&
+    onToggleFollow &&
+    currentUsername &&
+    post.user.username !== currentUsername,
+  );
 
   const likesCount = post.likesCount ?? 0;
 
@@ -28,22 +46,62 @@ const Post = ({user,post,onToggleLike}) => {
     }
   };
 
+  const handleFollowClick = async () => {
+    if (!canFollow || following || followingRef.current) {
+      return;
+    }
+
+    followingRef.current = true;
+    setFollowing(true);
+    setFollowError("");
+
+    try {
+      const result = await onToggleFollow(
+        post.user.username,
+        !post.user.isFollowing,
+      );
+      if (mountedRef.current && result && !result.success && !result.ignored) {
+        setFollowError(result.message);
+      }
+    } finally {
+      followingRef.current = false;
+      if (mountedRef.current) {
+        setFollowing(false);
+      }
+    }
+  };
+
   return (
     <div className="post">
-      <Link
-        className="user-link"
-        to={`/profile/${encodeURIComponent(post.user.username)}`}
-      >
-        <div className="user">
-          <div className="img-wrapper">
-            <img
-              src={user.profileImage}
-              alt=""
-            />
-          </div>
-          <p>{user.username}</p>
-        </div>
-      </Link>
+      <div className="post-header">
+        {post.user && user && (
+          <Link
+            className="user-link"
+            to={`/profile/${encodeURIComponent(post.user.username)}`}
+          >
+            <div className="user">
+              <div className="img-wrapper">
+                <img
+                  src={user.profileImage}
+                  alt=""
+                />
+              </div>
+              <p>{user.username}</p>
+            </div>
+          </Link>
+        )}
+        {canFollow && (
+          <button
+            type="button"
+            className={`follow-btn${post.user.isFollowing ? " following" : ""}`}
+            disabled={following}
+            onClick={handleFollowClick}
+          >
+            {post.user.isFollowing ? "Unfollow" : "Follow"}
+          </button>
+        )}
+      </div>
+      {followError && <p className="follow-error">{followError}</p>}
       <img
         src={post.imgUrl}
         alt=""
