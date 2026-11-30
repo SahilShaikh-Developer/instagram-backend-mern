@@ -7,18 +7,18 @@ const userController = require("../controllers/user.controller")
 const userRouter = express.Router()
 
 
-//@route POST /api/users/follow/:userid
+//@route POST /api/users/follow/:username
 //@description Follow a user
 //@access private
 
 userRouter.post("/follow/:username",identifyUser,userController.followUserController)
 
 
-//@route POST /api/users/unfollow/:userid
+//@route DELETE /api/users/follow/:username
 //@description Unfollow a user
 //@access private
 
-userRouter.post("/unfollow/:username",identifyUser,userController.unFollowUserController)
+userRouter.delete("/follow/:username",identifyUser,userController.unFollowUserController)
 
 userRouter.get("/:username",identifyUser,userController.getUserProfileController)
 
