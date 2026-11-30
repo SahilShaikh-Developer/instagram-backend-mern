@@ -10,3 +10,19 @@ export async function getProfile(username) {
 
   return response.data;
 }
+
+export async function followUser(username) {
+  const response = await api.post(
+    `/api/users/follow/${encodeURIComponent(username)}`,
+  );
+
+  return response.data;
+}
+
+export async function unfollowUser(username) {
+  const response = await api.delete(
+    `/api/users/follow/${encodeURIComponent(username)}`,
+  );
+
+  return response.data;
+}

@@ -56,6 +56,24 @@
             flex-direction: column;
             gap: 0.35rem;
         }
+
+        .profile-counts{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .profile-follow-action{
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.35rem;
+        }
+
+        .profile-follow-error{
+            color: #ff6b6b;
+            font-size: 0.9rem;
+        }
     }
 
     .profile-empty{

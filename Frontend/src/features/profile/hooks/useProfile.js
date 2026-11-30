@@ -1,5 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
-import { getProfile } from "../services/profile.api";
+import { followUser, getProfile, unfollowUser } from "../services/profile.api";
+
+function updateMatchingProfile(prev, targetUsername, transform) {
+  if (
+    prev.username !== targetUsername ||
+    prev.status !== "success" ||
+    !prev.profile ||
+    prev.profile.username !== targetUsername
+  ) {
+    return prev;
+  }
+  return {
+    ...prev,
+    profile: transform(prev.profile),
+  };
+}
 
 function getProfileErrorMessage(err) {
   if (err?.response?.data?.message) {
@@ -31,6 +46,58 @@ export function useProfile(username) {
     });
     setReloadTick((tick) => tick + 1);
   }, [username]);
+
+  const handleToggleFollow = useCallback(
+    async (shouldFollow) => {
+      if (!username) {
+        return { success: false, message: "User not found" };
+      }
+
+      const targetUsername = username;
+      const delta = shouldFollow ? 1 : -1;
+
+      setState((prev) =>
+        updateMatchingProfile(prev, targetUsername, (currentProfile) => ({
+          ...currentProfile,
+          isFollowing: shouldFollow,
+          followersCount: Math.max(
+            0,
+            (currentProfile.followersCount ?? 0) + delta,
+          ),
+        })),
+      );
+
+      try {
+        const data = shouldFollow
+          ? await followUser(targetUsername)
+          : await unfollowUser(targetUsername);
+
+        setState((prev) =>
+          updateMatchingProfile(prev, targetUsername, (currentProfile) => ({
+            ...currentProfile,
+            isFollowing: data.isFollowing,
+            followersCount: data.followersCount,
+          })),
+        );
+
+        return { success: true };
+      } catch (err) {
+        setState((prev) =>
+          updateMatchingProfile(prev, targetUsername, (currentProfile) => ({
+            ...currentProfile,
+            isFollowing: !shouldFollow,
+            followersCount: Math.max(
+              0,
+              (currentProfile.followersCount ?? 0) - delta,
+            ),
+          })),
+        );
+
+        return { success: false, message: getProfileErrorMessage(err) };
+      }
+    },
+    [username],
+  );
 
   useEffect(() => {
     if (!username) {
@@ -89,6 +156,7 @@ export function useProfile(username) {
       posts: [],
       error: "",
       reload,
+      handleToggleFollow,
     };
   }
 
@@ -100,5 +168,6 @@ export function useProfile(username) {
     posts: isStaleUsername ? [] : state.posts,
     error: isStaleUsername ? "" : state.error,
     reload,
+    handleToggleFollow,
   };
 }
