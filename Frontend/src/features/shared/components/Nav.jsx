@@ -35,6 +35,13 @@ const Nav = () => {
             </Link>{" "}
           </>
         )}
+        <Link
+          to="/search"
+          className="button primary-button"
+          style={{ textDecoration: "none" }}
+        >
+          Search
+        </Link>{" "}
         <button onClick={()=>{
 
           navigate("/create-post")

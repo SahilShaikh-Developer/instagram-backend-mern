@@ -6,6 +6,7 @@ import CreatePost from "./features/post/components/CreatePost"
 import ProtectedRoute from "./features/auth/components/ProtectedRoute"
 import PublicOnlyRoute from "./features/auth/components/PublicOnlyRoute"
 import Profile from "./features/profile/pages/Profile"
+import Search from "./features/search/pages/Search"
 
 function AppRoutes(){
     return (
@@ -16,6 +17,7 @@ function AppRoutes(){
             <Route path="/register" element={<PublicOnlyRoute><Register/></PublicOnlyRoute>}/>
             <Route path="create-post" element={<ProtectedRoute><CreatePost/></ProtectedRoute>}/>
             <Route path="/profile/:username" element={<ProtectedRoute><Profile/></ProtectedRoute>}/>
+            <Route path="/search" element={<ProtectedRoute><Search/></ProtectedRoute>}/>
         </Routes>
 
         </BrowserRouter>
