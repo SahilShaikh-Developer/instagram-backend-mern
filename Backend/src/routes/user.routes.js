@@ -20,6 +20,8 @@ userRouter.post("/follow/:username",identifyUser,userController.followUserContro
 
 userRouter.delete("/follow/:username",identifyUser,userController.unFollowUserController)
 
+userRouter.get("/search",identifyUser,userController.searchUsersController)
+
 userRouter.get("/:username",identifyUser,userController.getUserProfileController)
 
 

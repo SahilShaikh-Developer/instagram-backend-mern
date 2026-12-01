@@ -152,11 +152,76 @@ async function getUserProfileController(req, res) {
   });
 }
 
+async function searchUsersController(req, res) {
+  const rawQuery = req.query.q;
 
+  if (rawQuery === undefined) {
+    return res.status(200).json({ users: [] });
+  }
+
+  if (typeof rawQuery !== "string") {
+    return res.status(400).json({
+      message: "Invalid search query",
+    });
+  }
+
+  const trimmedQuery = rawQuery.trim();
+
+  if (trimmedQuery.length === 0) {
+    return res.status(200).json({ users: [] });
+  }
+
+  if (trimmedQuery.length > 50) {
+    return res.status(400).json({
+      message: "Search query is too long",
+    });
+  }
+
+  const viewerUsername = req.user.username;
+  const escapedQuery = trimmedQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const prefixRegex = new RegExp(`^${escapedQuery}`, "i");
+
+  const matchedUsers = await userModel
+    .find({ username: prefixRegex })
+    .sort({ username: 1 })
+    .limit(10)
+    .select("username profileImage -_id")
+    .lean();
+
+  if (matchedUsers.length === 0) {
+    return res.status(200).json({ users: [] });
+  }
+
+  const candidateUsernames = matchedUsers
+    .map((user) => user.username)
+    .filter((username) => username !== viewerUsername);
+
+  const followDocs =
+    candidateUsernames.length > 0
+      ? await followModel
+          .find({
+            follower: viewerUsername,
+            followee: { $in: candidateUsernames },
+          })
+          .select("followee -_id")
+          .lean()
+      : [];
+
+  const followingSet = new Set(followDocs.map((doc) => doc.followee));
+
+  return res.status(200).json({
+    users: matchedUsers.map((user) => ({
+      username: user.username,
+      profileImage: user.profileImage ?? "",
+      isFollowing:
+        user.username !== viewerUsername && followingSet.has(user.username),
+    })),
+  });
+}
 
 module.exports = { 
     followUserController,
     unFollowUserController,
-    getUserProfileController
-
+    getUserProfileController,
+    searchUsersController
  };
