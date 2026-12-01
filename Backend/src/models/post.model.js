@@ -16,6 +16,8 @@ const postSchema = new mongoose.Schema({
   },
 });
 
+postSchema.index({ user: 1, _id: -1 });
+
 const postModel = mongoose.model("posts", postSchema);
 
 module.exports = postModel;

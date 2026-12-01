@@ -72,7 +72,7 @@ export const usePost = () => {
   );
 
   const handleGetFeed = useCallback(
-    () => runPostAction(() => getFeed(), (data) => setFeed(data.posts.reverse())),
+    () => runPostAction(() => getFeed(), (data) => setFeed(data.posts)),
     [runPostAction, setFeed],
   );
 

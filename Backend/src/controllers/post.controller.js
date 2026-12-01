@@ -5,6 +5,7 @@ const { toFile } = require("@imagekit/nodejs");
 const jwt = require("jsonwebtoken");
 const likeModel = require("../models/like.model");
 const followModel = require("../models/follow.model");
+const userModel = require("../models/user.model");
 
 const imageKit = new ImageKit({
   privateKey: process.env.IMAGEKIT_PRIVATE_KEY,
@@ -150,16 +151,108 @@ async function unlikePostController(req, res) {
 
 async function getFeedController(req, res) {
   const user = req.user;
+  const pageSize = 10;
+  const rawMode = req.query.mode;
+  const rawCursor = req.query.cursor;
 
-  const posts = await postModel
-    .find()
+  if (
+    rawMode !== undefined &&
+    (typeof rawMode !== "string" ||
+      (rawMode !== "following" && rawMode !== "explore"))
+  ) {
+    return res.status(400).json({
+      message: "Invalid mode",
+    });
+  }
+
+  let cursorId = null;
+  if (rawCursor !== undefined) {
+    if (
+      typeof rawCursor !== "string" ||
+      !/^[0-9a-fA-F]{24}$/.test(rawCursor) ||
+      !mongoose.isValidObjectId(rawCursor)
+    ) {
+      return res.status(400).json({
+        message: "Invalid cursor",
+      });
+    }
+    cursorId = new mongoose.Types.ObjectId(rawCursor);
+  }
+
+  let mode = rawMode;
+  let followeeSet = null;
+  let allowedAuthorIds = null;
+
+  if (mode === undefined || mode === "following") {
+    let viewerId = null;
+    if (user.id && /^[0-9a-fA-F]{24}$/.test(String(user.id))) {
+      viewerId = new mongoose.Types.ObjectId(String(user.id));
+    } else {
+      const viewerDoc = await userModel
+        .findOne({ username: user.username })
+        .select("_id")
+        .lean();
+      if (viewerDoc) {
+        viewerId = viewerDoc._id;
+      }
+    }
+
+    const followDocs = await followModel
+      .find({ follower: user.username })
+      .select("followee -_id")
+      .lean();
+    const followeeUsernames = followDocs.map((entry) => entry.followee);
+    followeeSet = new Set(followeeUsernames);
+
+    const followeeUsers =
+      followeeUsernames.length > 0
+        ? await userModel
+            .find({ username: { $in: followeeUsernames } })
+            .select("_id")
+            .lean()
+        : [];
+    const followeeIds = followeeUsers.map((entry) => entry._id);
+
+    if (mode === undefined) {
+      const hasFollowingPosts =
+        followeeIds.length > 0
+          ? await postModel.exists({ user: { $in: followeeIds } })
+          : null;
+      mode = hasFollowingPosts ? "following" : "explore";
+    }
+
+    if (mode === "following") {
+      allowedAuthorIds = viewerId
+        ? [...followeeIds, viewerId]
+        : followeeIds;
+    }
+  }
+
+  const postFilter = {};
+  if (mode === "following") {
+    postFilter.user = { $in: allowedAuthorIds };
+  }
+  if (cursorId) {
+    postFilter._id = { $lt: cursorId };
+  }
+
+  const rawPosts = await postModel
+    .find(postFilter)
+    .sort({ _id: -1 })
+    .limit(pageSize + 1)
     .populate("user", "username profileImage")
     .lean();
+
+  const hasMore = rawPosts.length > pageSize;
+  const posts = hasMore ? rawPosts.slice(0, pageSize) : rawPosts;
+  const nextCursor = hasMore ? posts[posts.length - 1]._id.toString() : null;
 
   if (posts.length === 0) {
     return res.status(200).json({
       message: "Post fetched successfully",
       posts: [],
+      mode,
+      nextCursor: null,
     });
   }
 
@@ -181,22 +274,27 @@ async function getFeedController(req, res) {
       .find({ post: { $in: postIds }, user: user.username })
       .select("post -_id")
       .lean(),
-    authorUsernames.length > 0
-      ? followModel
-          .find({
-            follower: user.username,
-            followee: { $in: authorUsernames },
-          })
-          .select("followee -_id")
-          .lean()
-      : Promise.resolve([]),
+    followeeSet !== null
+      ? Promise.resolve(null)
+      : authorUsernames.length > 0
+        ? followModel
+            .find({
+              follower: user.username,
+              followee: { $in: authorUsernames },
+            })
+            .select("followee -_id")
+            .lean()
+        : Promise.resolve([]),
   ]);
 
   const likesCountMap = new Map(
     likeCounts.map((entry) => [entry._id.toString(), entry.count]),
   );
   const likedPostIds = new Set(userLikes.map((entry) => entry.post.toString()));
-  const followedAuthors = new Set(userFollows.map((entry) => entry.followee));
+  const followedAuthors =
+    followeeSet !== null
+      ? followeeSet
+      : new Set(userFollows.map((entry) => entry.followee));
 
   const enrichedPosts = posts.map((post) => ({
     ...post,
@@ -215,6 +313,8 @@ async function getFeedController(req, res) {
   res.status(200).json({
     message: "Post fetched successfully",
     posts: enrichedPosts,
+    mode,
+    nextCursor,
   });
 }
 
