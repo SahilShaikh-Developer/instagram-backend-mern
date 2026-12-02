@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
-const Post = ({user,post,onToggleLike,onToggleFollow,currentUsername}) => {
+const Post = ({user,post,onToggleLike,onToggleFollow,onDeletePost,currentUsername}) => {
   const [liking, setLiking] = useState(false);
   const [likeError, setLikeError] = useState("");
   const likingRef = useRef(false);
   const [following, setFollowing] = useState(false);
   const [followError, setFollowError] = useState("");
   const followingRef = useRef(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const deletingRef = useRef(false);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -22,6 +25,13 @@ const Post = ({user,post,onToggleLike,onToggleFollow,currentUsername}) => {
     onToggleFollow &&
     currentUsername &&
     post.user.username !== currentUsername,
+  );
+
+  const canDelete = Boolean(
+    post.user &&
+    onDeletePost &&
+    currentUsername &&
+    post.user.username === currentUsername,
   );
 
   const likesCount = post.likesCount ?? 0;
@@ -71,6 +81,38 @@ const Post = ({user,post,onToggleLike,onToggleFollow,currentUsername}) => {
     }
   };
 
+  const handleDeleteClick = async () => {
+    if (!canDelete || deleting || deletingRef.current) {
+      return;
+    }
+
+    if (!window.confirm("Delete this post? This can't be undone.")) {
+      return;
+    }
+
+    deletingRef.current = true;
+    setDeleting(true);
+    setDeleteError("");
+
+    try {
+      const result = await onDeletePost(post._id);
+      if (
+        mountedRef.current &&
+        result &&
+        !result.success &&
+        !result.ignored &&
+        result.message
+      ) {
+        setDeleteError(result.message);
+      }
+    } finally {
+      deletingRef.current = false;
+      if (mountedRef.current) {
+        setDeleting(false);
+      }
+    }
+  };
+
   return (
     <div className="post">
       <div className="post-header">
@@ -100,8 +142,19 @@ const Post = ({user,post,onToggleLike,onToggleFollow,currentUsername}) => {
             {post.user.isFollowing ? "Unfollow" : "Follow"}
           </button>
         )}
+        {canDelete && (
+          <button
+            type="button"
+            className="delete-btn"
+            disabled={deleting}
+            onClick={handleDeleteClick}
+          >
+            {deleting ? "Deleting..." : "Delete"}
+          </button>
+        )}
       </div>
       {followError && <p className="follow-error">{followError}</p>}
+      {deleteError && <p className="delete-error">{deleteError}</p>}
       <img
         src={post.imgUrl}
         alt=""

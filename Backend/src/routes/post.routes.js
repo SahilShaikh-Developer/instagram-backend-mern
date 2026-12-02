@@ -49,4 +49,6 @@ postRouter.delete("/like/:postId",identifyUser,postController.unlikePostControll
 
 postRouter.get("/feed",identifyUser,postController.getFeedController)
 
+postRouter.delete("/:postId",identifyUser,postController.deletePostController)
+
 module.exports = postRouter;

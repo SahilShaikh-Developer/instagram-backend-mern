@@ -48,3 +48,9 @@ export async function unlikePost(postId){
 
     return response.data
 }
+
+export async function deletePost(postId){
+    const response = await api.delete(`/api/posts/${encodeURIComponent(postId)}`)
+
+    return response.data
+}

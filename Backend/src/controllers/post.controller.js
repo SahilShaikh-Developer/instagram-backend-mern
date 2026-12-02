@@ -318,11 +318,45 @@ async function getFeedController(req, res) {
   });
 }
 
+async function deletePostController(req, res) {
+  const postId = req.params.postId;
+
+  const post = await validateTargetPost(postId, res);
+  if (!post) {
+    return;
+  }
+
+  if (post.user?.toString() !== String(req.user.id)) {
+    return res.status(403).json({
+      message: "You can only delete your own posts",
+    });
+  }
+
+  const deletedPost = await postModel.findOneAndDelete({
+    _id: post._id,
+    user: post.user,
+  });
+
+  if (!deletedPost) {
+    return res.status(404).json({
+      message: "Post not found",
+    });
+  }
+
+  await likeModel.deleteMany({ post: deletedPost._id });
+
+  return res.status(200).json({
+    message: "Post deleted",
+    postId: deletedPost._id.toString(),
+  });
+}
+
 module.exports = {
   createPostController,
   getPostController,
   getPostDetailsController,
   likePostController,
   unlikePostController,
-  getFeedController
+  getFeedController,
+  deletePostController
 };

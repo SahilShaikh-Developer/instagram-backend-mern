@@ -10,7 +10,7 @@ import Nav from "../../shared/components/Nav";
 
 const Feed = () => {
    const { user } = useAuth();
-   const { feed , handleGetFeed , loading, handleToggleLike, handleToggleFollow, handleLoadMore} = usePost()
+   const { feed , handleGetFeed , loading, handleToggleLike, handleToggleFollow, handleLoadMore, handleDeletePost} = usePost()
    const [error, setError] = useState("")
    const [mode, setMode] = useState(null)
    const [nextCursor, setNextCursor] = useState(null)
@@ -126,7 +126,7 @@ const Feed = () => {
             <Link to="/search">Find people</Link>
           </div>
         )}
-        {feed.length === 0 ? (
+        {feed.length === 0 && nextCursor === null ? (
           <div className="feed-end-text">
             <p>No posts yet</p>
             <Link
@@ -139,11 +139,13 @@ const Feed = () => {
           </div>
         ) : (
           <>
-            <div className="posts">
-            {feed.map(post=>{
-              return <Post key={post._id} user={post.user} post={post} onToggleLike={handleToggleLike} onToggleFollow={handleToggleFollow} currentUsername={user?.username}/>
-            })}
-            </div>
+            {feed.length > 0 && (
+              <div className="posts">
+              {feed.map(post=>{
+                return <Post key={post._id} user={post.user} post={post} onToggleLike={handleToggleLike} onToggleFollow={handleToggleFollow} onDeletePost={handleDeletePost} currentUsername={user?.username}/>
+              })}
+              </div>
+            )}
             {nextCursor !== null ? (
               <div className="feed-load-more">
                 <button

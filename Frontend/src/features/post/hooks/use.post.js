@@ -1,5 +1,5 @@
 import { useCallback, useContext, useRef } from "react";
-import { createPost, getFeed, likePost, unlikePost } from "../services/post.api";
+import { createPost, deletePost, getFeed, likePost, unlikePost } from "../services/post.api";
 import { followUser, unfollowUser } from "../../profile/services/profile.api";
 import { PostContext } from "../post.context";
 
@@ -58,6 +58,14 @@ function appendPostsToFeed(prev, incomingPosts) {
   return prev ? [...prev, ...uniqueIncoming] : uniqueIncoming;
 }
 
+function removePostFromFeed(prev, postId) {
+  if (!prev) {
+    return prev;
+  }
+  const next = prev.filter((item) => item?._id !== postId);
+  return next.length === prev.length ? prev : next;
+}
+
 function getPostErrorMessage(err) {
   if (err?.response?.data?.message) {
     return err.response.data.message;
@@ -75,6 +83,7 @@ export const usePost = () => {
   const inFlightFollowsRef = useRef(new Set());
   const feedGenerationRef = useRef(0);
   const loadingMoreRef = useRef(false);
+  const inFlightDeletesRef = useRef(new Set());
 
   const runPostAction = useCallback(
     async (requestFn, onSuccess) => {
@@ -236,5 +245,30 @@ export const usePost = () => {
     [setFeed],
   );
 
-  return { loading, feed, post, handleGetFeed ,handleCreatePost, handleToggleLike, handleToggleFollow, handleLoadMore};
+  const handleDeletePost = useCallback(
+    async (postId) => {
+      if (!postId || inFlightDeletesRef.current.has(postId)) {
+        return { success: false, ignored: true };
+      }
+
+      inFlightDeletesRef.current.add(postId);
+
+      try {
+        await deletePost(postId);
+        setFeed((prev) => removePostFromFeed(prev, postId));
+        return { success: true };
+      } catch (err) {
+        if (err?.response?.status === 404) {
+          setFeed((prev) => removePostFromFeed(prev, postId));
+          return { success: true };
+        }
+        return { success: false, message: getPostErrorMessage(err) };
+      } finally {
+        inFlightDeletesRef.current.delete(postId);
+      }
+    },
+    [setFeed],
+  );
+
+  return { loading, feed, post, handleGetFeed ,handleCreatePost, handleToggleLike, handleToggleFollow, handleLoadMore, handleDeletePost};
 };
