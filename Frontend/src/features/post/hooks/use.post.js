@@ -39,6 +39,25 @@ function updateAuthorFollowInFeed(prev, username, isFollowing) {
   return changed ? next : prev;
 }
 
+function appendPostsToFeed(prev, incomingPosts) {
+  if (!Array.isArray(incomingPosts) || incomingPosts.length === 0) {
+    return prev;
+  }
+  const existingIds = new Set((prev ?? []).map((item) => item?._id));
+  const uniqueIncoming = [];
+  for (const item of incomingPosts) {
+    if (!item || existingIds.has(item._id)) {
+      continue;
+    }
+    existingIds.add(item._id);
+    uniqueIncoming.push(item);
+  }
+  if (uniqueIncoming.length === 0) {
+    return prev;
+  }
+  return prev ? [...prev, ...uniqueIncoming] : uniqueIncoming;
+}
+
 function getPostErrorMessage(err) {
   if (err?.response?.data?.message) {
     return err.response.data.message;
@@ -54,6 +73,8 @@ export const usePost = () => {
 
   const { loading, setloading, post, setpost, feed, setFeed } = context;
   const inFlightFollowsRef = useRef(new Set());
+  const feedGenerationRef = useRef(0);
+  const loadingMoreRef = useRef(false);
 
   const runPostAction = useCallback(
     async (requestFn, onSuccess) => {
@@ -71,9 +92,66 @@ export const usePost = () => {
     [setloading],
   );
 
-  const handleGetFeed = useCallback(
-    () => runPostAction(() => getFeed(), (data) => setFeed(data.posts)),
-    [runPostAction, setFeed],
+  const handleGetFeed = useCallback(async () => {
+    feedGenerationRef.current += 1;
+    let pagingInfo = null;
+    const result = await runPostAction(
+      () => getFeed(),
+      (data) => {
+        pagingInfo = {
+          mode: data.mode,
+          nextCursor: data.nextCursor ?? null,
+        };
+        setFeed(data.posts);
+      },
+    );
+
+    if (!result.success) {
+      return result;
+    }
+
+    return {
+      ...result,
+      mode: pagingInfo?.mode,
+      nextCursor: pagingInfo?.nextCursor ?? null,
+    };
+  }, [runPostAction, setFeed]);
+
+  const handleLoadMore = useCallback(
+    async (mode, cursor) => {
+      if (loadingMoreRef.current) {
+        return { success: false, ignored: true };
+      }
+
+      loadingMoreRef.current = true;
+      const startGeneration = feedGenerationRef.current;
+
+      try {
+        const data = await getFeed({ mode, cursor });
+
+        if (feedGenerationRef.current !== startGeneration) {
+          return { success: false, ignored: true };
+        }
+
+        const nextPosts = Array.isArray(data?.posts) ? data.posts : [];
+        setFeed((prev) => appendPostsToFeed(prev, nextPosts));
+
+        return {
+          success: true,
+          mode: data?.mode ?? mode,
+          nextCursor: data?.nextCursor ?? null,
+        };
+      } catch (err) {
+        if (feedGenerationRef.current !== startGeneration) {
+          return { success: false, ignored: true };
+        }
+
+        return { success: false, message: getPostErrorMessage(err) };
+      } finally {
+        loadingMoreRef.current = false;
+      }
+    },
+    [setFeed],
   );
 
   const handleCreatePost = (imageFile, caption) =>
@@ -158,5 +236,5 @@ export const usePost = () => {
     [setFeed],
   );
 
-  return { loading, feed, post, handleGetFeed ,handleCreatePost, handleToggleLike, handleToggleFollow};
+  return { loading, feed, post, handleGetFeed ,handleCreatePost, handleToggleLike, handleToggleFollow, handleLoadMore};
 };

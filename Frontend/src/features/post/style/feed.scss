@@ -8,6 +8,51 @@
         max-width: 400px;
         width: 100%;
 
+        .feed-explore-note{
+            margin-bottom: 0.75rem;
+            padding: 0.75rem;
+            background-color: #262626;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+
+            a{
+                color: rgb(250, 245, 245);
+                width: fit-content;
+            }
+        }
+
+        .feed-load-more{
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding-block: 1rem;
+
+            button:disabled{
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+        }
+
+        .feed-end-text{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            text-align: center;
+            padding-block: 1rem;
+            font-size: 0.9rem;
+
+            &.error{
+                color: #ff6b6b;
+                padding-block: 0;
+            }
+        }
+
         .posts{
             width: 100%;
             display: flex;

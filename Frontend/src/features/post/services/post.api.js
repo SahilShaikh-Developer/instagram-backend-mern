@@ -6,8 +6,20 @@ const api = axios.create({
     withCredentials:true
 })
 
-export async function getFeed(){
-    const response = await api.get("/api/posts/feed")
+export async function getFeed({ mode, cursor } = {}){
+    const params = {}
+
+    if (mode !== undefined && mode !== null) {
+        params.mode = mode
+    }
+    if (cursor !== undefined && cursor !== null) {
+        params.cursor = cursor
+    }
+
+    const response =
+        Object.keys(params).length > 0
+            ? await api.get("/api/posts/feed", { params })
+            : await api.get("/api/posts/feed")
 
     return response.data
 }

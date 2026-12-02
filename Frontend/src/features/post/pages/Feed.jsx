@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import "../style/feed.scss"
 import Post from "../components/Post";
 import { usePost } from "../hooks/use.post";
@@ -9,13 +10,29 @@ import Nav from "../../shared/components/Nav";
 
 const Feed = () => {
    const { user } = useAuth();
-   const { feed , handleGetFeed , loading, handleToggleLike, handleToggleFollow} = usePost()
+   const { feed , handleGetFeed , loading, handleToggleLike, handleToggleFollow, handleLoadMore} = usePost()
    const [error, setError] = useState("")
+   const [mode, setMode] = useState(null)
+   const [nextCursor, setNextCursor] = useState(null)
+   const [loadingMore, setLoadingMore] = useState(false)
+   const [loadMoreError, setLoadMoreError] = useState("")
+   const loadingMoreRef = useRef(false)
+   const mountedRef = useRef(true)
+
+   useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+   }, [])
 
    const handleRetry = async () => {
     setError("")
     const result = await handleGetFeed()
-    if (!result.success) {
+    if (result.success) {
+      setMode(result.mode)
+      setNextCursor(result.nextCursor)
+    } else {
       setError(result.message)
     }
    }
@@ -25,7 +42,13 @@ const Feed = () => {
 
     async function loadFeed() {
       const result = await handleGetFeed()
-      if (!ignore && !result.success) {
+      if (ignore) {
+        return
+      }
+      if (result.success) {
+        setMode(result.mode)
+        setNextCursor(result.nextCursor)
+      } else {
         setError(result.message)
       }
     }
@@ -36,6 +59,34 @@ const Feed = () => {
       ignore = true
     }
    },[handleGetFeed])
+
+   const handleLoadMoreClick = async () => {
+    if (!nextCursor || loadingMore || loadingMoreRef.current) {
+      return
+    }
+
+    loadingMoreRef.current = true
+    setLoadingMore(true)
+    setLoadMoreError("")
+
+    try {
+      const result = await handleLoadMore(mode, nextCursor)
+      if (!mountedRef.current) {
+        return
+      }
+      if (result.success) {
+        setMode(result.mode)
+        setNextCursor(result.nextCursor)
+      } else if (!result.ignored && result.message) {
+        setLoadMoreError(result.message)
+      }
+    } finally {
+      loadingMoreRef.current = false
+      if (mountedRef.current) {
+        setLoadingMore(false)
+      }
+    }
+   }
 
    if(error){
     return (
@@ -67,11 +118,51 @@ const Feed = () => {
     <main className="feed-page">
           <Nav/>
       <div className="feed">
-        <div className="posts">
-        {feed.map(post=>{
-          return <Post key={post._id} user={post.user} post={post} onToggleLike={handleToggleLike} onToggleFollow={handleToggleFollow} currentUsername={user?.username}/>
-        })}
-        </div>
+        {mode === "explore" && (
+          <div className="feed-explore-note">
+            <p>
+              {"You're not following anyone with posts yet, so you're seeing posts from everyone. Follow someone to personalize your feed."}
+            </p>
+            <Link to="/search">Find people</Link>
+          </div>
+        )}
+        {feed.length === 0 ? (
+          <div className="feed-end-text">
+            <p>No posts yet</p>
+            <Link
+              className="button primary-button"
+              style={{ textDecoration: "none" }}
+              to="/create-post"
+            >
+              Create the first post
+            </Link>
+          </div>
+        ) : (
+          <>
+            <div className="posts">
+            {feed.map(post=>{
+              return <Post key={post._id} user={post.user} post={post} onToggleLike={handleToggleLike} onToggleFollow={handleToggleFollow} currentUsername={user?.username}/>
+            })}
+            </div>
+            {nextCursor !== null ? (
+              <div className="feed-load-more">
+                <button
+                  type="button"
+                  className="button primary-button"
+                  disabled={loadingMore}
+                  onClick={handleLoadMoreClick}
+                >
+                  {loadingMore ? "Loading..." : "Load more"}
+                </button>
+                {loadMoreError && (
+                  <p className="feed-end-text error">{loadMoreError}</p>
+                )}
+              </div>
+            ) : (
+              <p className="feed-end-text">{"You're all caught up"}</p>
+            )}
+          </>
+        )}
       </div>
     </main>
   );
