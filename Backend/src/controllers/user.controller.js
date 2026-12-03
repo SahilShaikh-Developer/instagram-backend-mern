@@ -1,6 +1,12 @@
 const followModel = require("../models/follow.model");
 const postModel = require("../models/post.model");
 const userModel = require("../models/user.model");
+const ImageKit = require("@imagekit/nodejs");
+const { toFile } = require("@imagekit/nodejs");
+
+const imageKit = new ImageKit({
+  privateKey: process.env.IMAGEKIT_PRIVATE_KEY,
+});
 
 async function validateTargetUser(req, res, selfErrorMessage) {
   const followerUsername = req.user.username;
@@ -219,9 +225,87 @@ async function searchUsersController(req, res) {
   });
 }
 
+async function updateMyProfileController(req, res) {
+  const rawBio = req.body?.bio;
+  const hasBio = rawBio !== undefined;
+  const hasAvatar = Boolean(req.file);
+
+  let trimmedBio;
+  if (hasBio) {
+    if (typeof rawBio !== "string") {
+      return res.status(400).json({
+        message: "Invalid bio",
+      });
+    }
+    trimmedBio = rawBio.trim();
+    if (trimmedBio.length > 150) {
+      return res.status(400).json({
+        message: "Bio must be at most 150 characters",
+      });
+    }
+  }
+
+  if (!hasBio && !hasAvatar) {
+    return res.status(400).json({
+      message: "Nothing to update",
+    });
+  }
+
+  let profileImage;
+  if (hasAvatar) {
+    try {
+      const file = await imageKit.files.upload({
+        file: await toFile(Buffer.from(req.file.buffer), "file"),
+        fileName: "avatar",
+        folder: "insta-clone-avatars",
+      });
+      profileImage = file.url;
+    } catch (err) {
+      console.error(err?.message || "Image upload failed");
+      return res.status(502).json({
+        message: "Image upload failed. Please try again.",
+      });
+    }
+  }
+
+  const updates = {};
+  if (hasBio) {
+    updates.bio = trimmedBio;
+  }
+  if (profileImage !== undefined) {
+    updates.profileImage = profileImage;
+  }
+
+  const updatedUser = await userModel
+    .findByIdAndUpdate(
+      req.user.id,
+      { $set: updates },
+      { returnDocument: "after" },
+    )
+    .select("username email bio profileImage -_id")
+    .lean();
+
+  if (!updatedUser) {
+    return res.status(404).json({
+      message: "User not found",
+    });
+  }
+
+  return res.status(200).json({
+    message: "Profile updated",
+    user: {
+      username: updatedUser.username,
+      email: updatedUser.email,
+      bio: updatedUser.bio,
+      profileImage: updatedUser.profileImage,
+    },
+  });
+}
+
 module.exports = { 
     followUserController,
     unFollowUserController,
     getUserProfileController,
-    searchUsersController
+    searchUsersController,
+    updateMyProfileController
  };
