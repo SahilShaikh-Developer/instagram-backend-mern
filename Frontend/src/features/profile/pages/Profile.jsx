@@ -111,6 +111,7 @@ const Profile = () => {
   const followersCount = profile.followersCount ?? 0;
   const followingCount = profile.followingCount ?? 0;
   const canFollow = Boolean(user && profile.username !== user.username);
+  const isOwnProfile = Boolean(user && profile.username === user.username);
 
   return (
     <main className="profile-page">
@@ -143,6 +144,15 @@ const Profile = () => {
                 isFollowing={profile.isFollowing}
                 onToggleFollow={handleToggleFollow}
               />
+            )}
+            {isOwnProfile && (
+              <Link
+                to="/settings/profile"
+                className="button primary-button profile-edit-link"
+                style={{ textDecoration: "none" }}
+              >
+                Edit profile
+              </Link>
             )}
             <Link className="profile-back-link" to="/">
               Back to feed

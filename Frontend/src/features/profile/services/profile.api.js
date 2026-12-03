@@ -26,3 +26,9 @@ export async function unfollowUser(username) {
 
   return response.data;
 }
+
+export async function updateMyProfile(formData) {
+  const response = await api.patch("/api/users/me", formData);
+
+  return response.data;
+}

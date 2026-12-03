@@ -1,0 +1,115 @@
+.edit-profile-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 100vh;
+  width: 100%;
+
+  .edit-profile-container {
+    max-width: 600px;
+    width: 100%;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .edit-profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .edit-profile-avatar-section {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .edit-profile-avatar {
+    width: 5rem;
+    aspect-ratio: 1/1;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .edit-profile-file-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .edit-profile-helper {
+    font-size: 0.85rem;
+    opacity: 0.75;
+  }
+
+  .edit-profile-clear-btn {
+    width: fit-content;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background-color: transparent;
+    color: rgb(250, 245, 245);
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .edit-profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    textarea {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background-color: #262626;
+      color: rgb(250, 245, 245);
+      font-family: inherit;
+      font-size: 1rem;
+      resize: vertical;
+      outline: none;
+
+      &:disabled {
+        opacity: 0.6;
+      }
+    }
+  }
+
+  .edit-profile-counter {
+    font-size: 0.85rem;
+    opacity: 0.75;
+    align-self: flex-end;
+  }
+
+  .edit-profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .edit-profile-cancel {
+    color: rgb(250, 245, 245);
+    text-decoration: underline;
+    width: fit-content;
+  }
+
+  .edit-profile-error {
+    color: #ff6b6b;
+    font-size: 0.9rem;
+  }
+}
