@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { useComments } from "../hooks/useComments";
+import CommentsModal from "./CommentsModal";
 
 const Post = ({user,post,onToggleLike,onToggleFollow,onDeletePost,currentUsername}) => {
   const [liking, setLiking] = useState(false);
@@ -12,6 +14,8 @@ const Post = ({user,post,onToggleLike,onToggleFollow,onDeletePost,currentUsernam
   const [deleteError, setDeleteError] = useState("");
   const deletingRef = useRef(false);
   const mountedRef = useRef(true);
+  const commentButtonRef = useRef(null);
+  const commentsState = useComments(post._id, post.commentsCount ?? 0);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -180,7 +184,13 @@ const Post = ({user,post,onToggleLike,onToggleFollow,onDeletePost,currentUsernam
               )}
             </svg>
           </button>
-          <button>
+          <button
+            type="button"
+            className="comment-btn"
+            aria-label="Open comments"
+            ref={commentButtonRef}
+            onClick={commentsState.openComments}
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
@@ -188,6 +198,9 @@ const Post = ({user,post,onToggleLike,onToggleFollow,onDeletePost,currentUsernam
             >
               <path d="M5.76282 17H20V5H4V18.3851L5.76282 17ZM6.45455 19L2 22.5V4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V18C22 18.5523 21.5523 19 21 19H6.45455Z"></path>
             </svg>
+            {commentsState.count > 0 && (
+              <span className="comment-count">{commentsState.count}</span>
+            )}
           </button>
           <button>
             <svg
@@ -218,6 +231,11 @@ const Post = ({user,post,onToggleLike,onToggleFollow,onDeletePost,currentUsernam
         {likeError && <p className="like-error">{likeError}</p>}
         <p className="caption">{post.caption}</p>
       </div>
+      <CommentsModal
+        {...commentsState}
+        onClose={commentsState.closeComments}
+        triggerRef={commentButtonRef}
+      />
     </div>
   );
 };
