@@ -6,6 +6,7 @@ const jwt = require("jsonwebtoken");
 const likeModel = require("../models/like.model");
 const followModel = require("../models/follow.model");
 const userModel = require("../models/user.model");
+const commentModel = require("../models/comment.model");
 
 const imageKit = new ImageKit({
   privateKey: process.env.IMAGEKIT_PRIVATE_KEY,
@@ -256,7 +257,7 @@ async function getFeedController(req, res) {
     });
   }
 
-  const postIds = posts.map((post) => post._id);
+  const postIds = posts.map((post) => new mongoose.Types.ObjectId(post._id));
   const authorUsernames = [
     ...new Set(
       posts
@@ -265,7 +266,7 @@ async function getFeedController(req, res) {
     ),
   ];
 
-  const [likeCounts, userLikes, userFollows] = await Promise.all([
+  const [likeCounts, userLikes, userFollows, commentCounts] = await Promise.all([
     likeModel.aggregate([
       { $match: { post: { $in: postIds } } },
       { $group: { _id: "$post", count: { $sum: 1 } } },
@@ -285,6 +286,10 @@ async function getFeedController(req, res) {
             .select("followee -_id")
             .lean()
         : Promise.resolve([]),
+    commentModel.aggregate([
+      { $match: { post: { $in: postIds } } },
+      { $group: { _id: "$post", count: { $sum: 1 } } },
+    ]),
   ]);
 
   const likesCountMap = new Map(
@@ -295,6 +300,9 @@ async function getFeedController(req, res) {
     followeeSet !== null
       ? followeeSet
       : new Set(userFollows.map((entry) => entry.followee));
+  const commentsCountMap = new Map(
+    commentCounts.map((entry) => [entry._id.toString(), entry.count]),
+  );
 
   const enrichedPosts = posts.map((post) => ({
     ...post,
@@ -308,6 +316,7 @@ async function getFeedController(req, res) {
       : null,
     isLiked: likedPostIds.has(post._id.toString()),
     likesCount: likesCountMap.get(post._id.toString()) || 0,
+    commentsCount: commentsCountMap.get(post._id.toString()) || 0,
   }));
 
   res.status(200).json({
@@ -343,7 +352,10 @@ async function deletePostController(req, res) {
     });
   }
 
-  await likeModel.deleteMany({ post: deletedPost._id });
+  await Promise.all([
+    likeModel.deleteMany({ post: deletedPost._id }),
+    commentModel.deleteMany({ post: deletedPost._id }),
+  ]);
 
   return res.status(200).json({
     message: "Post deleted",
@@ -358,5 +370,6 @@ module.exports = {
   likePostController,
   unlikePostController,
   getFeedController,
-  deletePostController
+  deletePostController,
+  validateTargetPost
 };

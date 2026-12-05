@@ -1,6 +1,7 @@
 const express = require("express");
 const multer = require("multer");
 const postController = require("../controllers/post.controller");
+const commentController = require("../controllers/comment.controller");
 const identifyUser = require("../middlewares/auth.middleware");
 const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });
@@ -50,5 +51,11 @@ postRouter.delete("/like/:postId",identifyUser,postController.unlikePostControll
 postRouter.get("/feed",identifyUser,postController.getFeedController)
 
 postRouter.delete("/:postId",identifyUser,postController.deletePostController)
+
+postRouter.get("/:postId/comments",identifyUser,commentController.getCommentsController)
+
+postRouter.post("/:postId/comments",identifyUser,commentController.addCommentController)
+
+postRouter.delete("/:postId/comments/:commentId",identifyUser,commentController.deleteCommentController)
 
 module.exports = postRouter;
