@@ -2,6 +2,7 @@ import { createContext, useState } from "react";
 
 
 
+// eslint-disable-next-line react-refresh/only-export-components -- context and provider live together on purpose
 export const PostContext = createContext()
 
 

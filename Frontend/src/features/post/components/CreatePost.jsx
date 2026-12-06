@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import "../style/createpost.scss";
 import { usePost } from "../hooks/use.post";
 import {useNavigate} from "react-router"

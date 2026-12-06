@@ -1,11 +1,10 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "../style/form.scss";
 import { Link, useNavigate } from "react-router";
-import axios from "axios";
 import { useAuth } from "../hooks/useAuth";
 
 const Login = () => {
-  const { user, loading, handleLogin } = useAuth();
+  const { loading, handleLogin } = useAuth();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");

@@ -2,6 +2,7 @@ import { createContext, useEffect, useState } from "react";
 import { getMe } from "./services/auth.api";
 
 
+// eslint-disable-next-line react-refresh/only-export-components -- context and provider live together on purpose
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
