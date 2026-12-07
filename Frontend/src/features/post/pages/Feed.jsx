@@ -9,24 +9,24 @@ import Nav from "../../shared/components/Nav";
 
 
 const Feed = () => {
-   const { user } = useAuth();
-   const { feed , handleGetFeed , loading, handleToggleLike, handleToggleFollow, handleLoadMore, handleDeletePost} = usePost()
-   const [error, setError] = useState("")
-   const [mode, setMode] = useState(null)
-   const [nextCursor, setNextCursor] = useState(null)
-   const [loadingMore, setLoadingMore] = useState(false)
-   const [loadMoreError, setLoadMoreError] = useState("")
-   const loadingMoreRef = useRef(false)
-   const mountedRef = useRef(true)
+  const { user } = useAuth();
+  const { feed, handleGetFeed, loading, handleToggleLike, handleToggleFollow, handleLoadMore, handleDeletePost } = usePost()
+  const [error, setError] = useState("")
+  const [mode, setMode] = useState(null)
+  const [nextCursor, setNextCursor] = useState(null)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [loadMoreError, setLoadMoreError] = useState("")
+  const loadingMoreRef = useRef(false)
+  const mountedRef = useRef(true)
 
-   useEffect(() => {
+  useEffect(() => {
     mountedRef.current = true
     return () => {
       mountedRef.current = false
     }
-   }, [])
+  }, [])
 
-   const handleRetry = async () => {
+  const handleRetry = async () => {
     setError("")
     const result = await handleGetFeed()
     if (result.success) {
@@ -35,9 +35,9 @@ const Feed = () => {
     } else {
       setError(result.message)
     }
-   }
+  }
 
-   useEffect(()=>{
+  useEffect(() => {
     let ignore = false
 
     async function loadFeed() {
@@ -58,9 +58,9 @@ const Feed = () => {
     return () => {
       ignore = true
     }
-   },[handleGetFeed])
+  }, [handleGetFeed])
 
-   const handleLoadMoreClick = async () => {
+  const handleLoadMoreClick = async () => {
     if (!nextCursor || loadingMore || loadingMoreRef.current) {
       return
     }
@@ -86,37 +86,37 @@ const Feed = () => {
         setLoadingMore(false)
       }
     }
-   }
+  }
 
-   if(error){
+  if (error) {
     return (
       <main className="feed-page">
-        <Nav/>
+        <Nav />
         <p>{error}</p>
         <button type="button" onClick={handleRetry} className="button primary-button">
           Try again
         </button>
       </main>
     )
-   }
+  }
 
-   if(loading || !feed){
+  if (loading || !feed) {
     return (<main><h1>Feed is loading....</h1></main>)
-   }
-
-  
-   
+  }
 
 
 
 
 
-    
-    
-    
+
+
+
+
+
+
   return (
     <main className="feed-page">
-          <Nav/>
+      <Nav />
       <div className="feed">
         {mode === "explore" && (
           <div className="feed-explore-note">
@@ -141,9 +141,9 @@ const Feed = () => {
           <>
             {feed.length > 0 && (
               <div className="posts">
-              {feed.map(post=>{
-                return <Post key={post._id} user={post.user} post={post} onToggleLike={handleToggleLike} onToggleFollow={handleToggleFollow} onDeletePost={handleDeletePost} currentUsername={user?.username}/>
-              })}
+                {feed.map(post => {
+                  return <Post key={post._id} user={post.user} post={post} onToggleLike={handleToggleLike} onToggleFollow={handleToggleFollow} onDeletePost={handleDeletePost} currentUsername={user?.username} />
+                })}
               </div>
             )}
             {nextCursor !== null ? (

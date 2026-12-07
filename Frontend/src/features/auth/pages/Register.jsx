@@ -28,7 +28,7 @@ const Register = () => {
     <main>
       <div className="form-container">
         <h1>Register</h1>
-        <form  onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit}>
           <input
             value={username}
             onChange={(e) => {

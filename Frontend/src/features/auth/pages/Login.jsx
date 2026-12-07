@@ -14,7 +14,7 @@ const Login = () => {
 
 
 
-  const handleSubmit= async(e)=> {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -26,7 +26,7 @@ const Login = () => {
     }
   }
 
-  
+
   return (
     <main>
       <div className="form-container">

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import "../style/createpost.scss";
 import { usePost } from "../hooks/use.post";
-import {useNavigate} from "react-router"
+import { useNavigate } from "react-router"
 
 const CreatePost = () => {
   const [caption, setCaption] = useState("");
@@ -11,7 +11,7 @@ const CreatePost = () => {
   const navigate = useNavigate()
 
 
-  const {loading ,handleCreatePost} = usePost()
+  const { loading, handleCreatePost } = usePost()
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -47,8 +47,8 @@ const CreatePost = () => {
             accept="image/*"
           />
           <input required value={caption}
-            onChange={(e)=>{
-                 setCaption(e.target.value)
+            onChange={(e) => {
+              setCaption(e.target.value)
             }}
             type="text"
             name="caption"

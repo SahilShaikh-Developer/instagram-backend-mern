@@ -6,19 +6,19 @@ import { useAuth } from "../../auth/hooks/useAuth";
 
 const Nav = () => {
 
-    const navigate = useNavigate()
-    const { user, loading, handleLogout } = useAuth()
-    const [error, setError] = useState("")
+  const navigate = useNavigate()
+  const { user, loading, handleLogout } = useAuth()
+  const [error, setError] = useState("")
 
-    const handleLogoutClick = async () => {
-      setError("")
-      const result = await handleLogout()
-      if (result.success) {
-        window.location.assign("/login")
-      } else {
-        setError(result.message)
-      }
+  const handleLogoutClick = async () => {
+    setError("")
+    const result = await handleLogout()
+    if (result.success) {
+      window.location.assign("/login")
+    } else {
+      setError(result.message)
     }
+  }
 
   return (
     <nav className="nav-bar">
@@ -42,7 +42,7 @@ const Nav = () => {
         >
           Search
         </Link>{" "}
-        <button onClick={()=>{
+        <button onClick={() => {
 
           navigate("/create-post")
 

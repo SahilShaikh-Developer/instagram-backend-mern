@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { useComments } from "../hooks/useComments";
 import CommentsModal from "./CommentsModal";
 
-const Post = ({user,post,onToggleLike,onToggleFollow,onDeletePost,currentUsername}) => {
+const Post = ({ user, post, onToggleLike, onToggleFollow, onDeletePost, currentUsername }) => {
   const [liking, setLiking] = useState(false);
   const [likeError, setLikeError] = useState("");
   const likingRef = useRef(false);
@@ -167,9 +167,9 @@ const Post = ({user,post,onToggleLike,onToggleFollow,onDeletePost,currentUsernam
         <div className="left">
           <button
             type="button"
-            className={post.isLiked?"like":""}
+            className={post.isLiked ? "like" : ""}
             aria-pressed={Boolean(post.isLiked)}
-            aria-label={post.isLiked?"Unlike":"Like"}
+            aria-label={post.isLiked ? "Unlike" : "Like"}
             onClick={handleLikeClick}
           >
             <svg
