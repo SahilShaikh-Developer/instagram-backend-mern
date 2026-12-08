@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react"
 import {BrowserRouter, Route, Routes} from "react-router"
 import Login from "./features/auth/pages/Login"
 import Register from "./features/auth/pages/Register"
@@ -8,6 +9,10 @@ import PublicOnlyRoute from "./features/auth/components/PublicOnlyRoute"
 import Profile from "./features/profile/pages/Profile"
 import EditProfile from "./features/profile/pages/EditProfile"
 import Search from "./features/search/pages/Search"
+
+const StyleguidePage = import.meta.env.DEV
+    ? lazy(() => import("./design-system/styleguide/StyleguidePage"))
+    : null
 
 function AppRoutes(){
     return (
@@ -20,6 +25,16 @@ function AppRoutes(){
             <Route path="/profile/:username" element={<ProtectedRoute><Profile/></ProtectedRoute>}/>
             <Route path="/settings/profile" element={<ProtectedRoute><EditProfile/></ProtectedRoute>}/>
             <Route path="/search" element={<ProtectedRoute><Search/></ProtectedRoute>}/>
+            {import.meta.env.DEV && StyleguidePage && (
+                <Route
+                    path="/styleguide"
+                    element={
+                        <Suspense fallback={null}>
+                            <StyleguidePage/>
+                        </Suspense>
+                    }
+                />
+            )}
         </Routes>
 
         </BrowserRouter>

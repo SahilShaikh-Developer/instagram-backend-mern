@@ -1,0 +1,91 @@
+.ds-ambient-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(
+      48rem 42rem at 14% 12%,
+      var(--ds-color-ambient-blue),
+      transparent 70%
+    ),
+    radial-gradient(
+      42rem 38rem at 86% 24%,
+      var(--ds-color-ambient-cyan),
+      transparent 70%
+    ),
+    radial-gradient(
+      52rem 44rem at 50% 92%,
+      var(--ds-color-ambient-blue),
+      transparent 72%
+    );
+}
+
+.ds-surface,
+.ds-glass {
+  position: relative;
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      var(--ds-color-light-edge) 0%,
+      transparent 48%
+    );
+    -webkit-mask:
+      linear-gradient(var(--ds-slate-50) 0 0) content-box,
+      linear-gradient(var(--ds-slate-50) 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(var(--ds-slate-50) 0 0) content-box,
+      linear-gradient(var(--ds-slate-50) 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+.ds-surface {
+  background: linear-gradient(
+    180deg,
+    var(--ds-color-surface) 0%,
+    var(--ds-white-04) 100%
+  );
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.ds-glass {
+  background-color: var(--ds-color-bg-fallback);
+  box-shadow: var(--ds-shadow-md);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .ds-glass {
+    background-color: var(--ds-color-glass-medium);
+    -webkit-backdrop-filter: blur(var(--ds-blur-medium));
+    backdrop-filter: blur(var(--ds-blur-medium));
+  }
+
+  .ds-glass--subtle {
+    background-color: var(--ds-color-glass-subtle);
+    -webkit-backdrop-filter: blur(var(--ds-blur-subtle));
+    backdrop-filter: blur(var(--ds-blur-subtle));
+  }
+
+  .ds-glass--medium {
+    background-color: var(--ds-color-glass-medium);
+    -webkit-backdrop-filter: blur(var(--ds-blur-medium));
+    backdrop-filter: blur(var(--ds-blur-medium));
+  }
+
+  .ds-glass--strong {
+    background-color: var(--ds-color-glass-strong);
+    -webkit-backdrop-filter: blur(var(--ds-blur-strong));
+    backdrop-filter: blur(var(--ds-blur-strong));
+  }
+}
