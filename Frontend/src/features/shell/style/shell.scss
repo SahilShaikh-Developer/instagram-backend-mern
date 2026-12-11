@@ -1,0 +1,328 @@
+[data-ds].ds-app-shell {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.ds-skip-link {
+  position: fixed;
+  top: var(--ds-space-3);
+  left: var(--ds-space-3);
+  z-index: var(--ds-z-overlay);
+  padding: var(--ds-space-2) var(--ds-space-4);
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-color-accent-fill);
+  color: var(--ds-color-on-accent);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-font-semibold);
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: translateY(0);
+  }
+}
+
+.ds-shell-wordmark {
+  font-size: var(--ds-text-xl);
+  font-weight: var(--ds-font-extrabold);
+  color: var(--ds-color-electric);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.ds-shell-topbar {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--ds-z-nav);
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--ds-color-border);
+  padding: var(--ds-space-2) var(--ds-space-4);
+}
+
+.ds-shell-topbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  min-height: 44px;
+}
+
+.ds-shell-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 260px;
+  z-index: var(--ds-z-nav);
+  border-radius: 0;
+  border: none;
+  border-right: 1px solid var(--ds-color-border);
+  padding: var(--ds-space-6) var(--ds-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-6);
+}
+
+.ds-shell-nav-brand {
+  padding-inline: var(--ds-space-3);
+}
+
+.ds-shell-nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ds-shell-nav-item {
+  width: 100%;
+}
+
+.ds-shell-nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: 44px;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: var(--ds-radius-md);
+  border: 1px solid transparent;
+  color: var(--ds-color-text-secondary);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-font-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    color var(--ds-duration-fast) var(--ds-ease-standard);
+
+  &:hover {
+    background-color: var(--ds-color-surface);
+    color: var(--ds-color-text);
+  }
+
+  &.is-active {
+    background-color: var(--ds-color-surface-hover);
+    border-color: var(--ds-color-border);
+    color: var(--ds-color-electric);
+    font-weight: var(--ds-font-semibold);
+  }
+}
+
+.ds-shell-nav-label {
+  white-space: nowrap;
+}
+
+.ds-shell-nav-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid var(--ds-color-border);
+}
+
+.ds-shell-user-link {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: 44px;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-color-text);
+  text-decoration: none;
+  min-width: 0;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+
+  &:hover {
+    background-color: var(--ds-color-surface);
+  }
+}
+
+.ds-shell-user-name {
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-font-semibold);
+  color: var(--ds-color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-shell-logout-full {
+  display: block;
+}
+
+.ds-btn.ds-shell-logout-btn {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.ds-shell-logout-rail {
+  display: none;
+}
+
+.ds-shell-error {
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-snug);
+  color: var(--ds-color-error-text);
+  padding-inline: var(--ds-space-1);
+}
+
+.ds-shell-main {
+  position: relative;
+  z-index: var(--ds-z-base);
+  width: 100%;
+  min-width: 0;
+  padding-left: 260px;
+  outline: none;
+}
+
+@media (max-width: 1023px) and (min-width: 601px) {
+  .ds-shell-nav {
+    width: 76px;
+    padding: var(--ds-space-5) var(--ds-space-3);
+    align-items: center;
+  }
+
+  .ds-shell-nav-brand {
+    display: none;
+  }
+
+  .ds-shell-nav-list {
+    width: 100%;
+    align-items: center;
+  }
+
+  .ds-shell-nav-item {
+    display: flex;
+    justify-content: center;
+  }
+
+  .ds-shell-nav-link {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .ds-shell-nav-label,
+  .ds-shell-user-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ds-shell-nav-footer {
+    width: 100%;
+    align-items: center;
+  }
+
+  .ds-shell-user-link {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .ds-shell-logout-full {
+    display: none;
+  }
+
+  .ds-shell-logout-rail {
+    display: flex;
+    justify-content: center;
+  }
+
+  .ds-shell-error {
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+
+  .ds-shell-main {
+    padding-left: 76px;
+  }
+}
+
+@media (max-width: 600px) {
+  .ds-shell-topbar {
+    display: block;
+  }
+
+  .ds-shell-wordmark {
+    font-size: var(--ds-text-lg);
+  }
+
+  .ds-shell-nav {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    padding: var(--ds-space-2) var(--ds-space-4)
+      calc(var(--ds-space-2) + env(safe-area-inset-bottom, 0px));
+    border: none;
+    border-top: 1px solid var(--ds-color-border);
+    gap: 0;
+  }
+
+  .ds-shell-nav-brand,
+  .ds-shell-nav-footer,
+  .ds-shell-nav-item--desktop-tablet {
+    display: none;
+  }
+
+  .ds-shell-nav-list {
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    gap: var(--ds-space-1);
+    overflow: visible;
+  }
+
+  .ds-shell-nav-item {
+    width: auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  .ds-shell-nav-link {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--ds-space-3);
+    justify-content: center;
+  }
+
+  .ds-shell-nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ds-shell-main {
+    padding-left: 0;
+    padding-top: 64px;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}

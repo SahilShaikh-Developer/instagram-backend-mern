@@ -9,6 +9,7 @@ import PublicOnlyRoute from "./features/auth/components/PublicOnlyRoute"
 import Profile from "./features/profile/pages/Profile"
 import EditProfile from "./features/profile/pages/EditProfile"
 import Search from "./features/search/pages/Search"
+import AppShell from "./features/shell/components/AppShell"
 
 const StyleguidePage = import.meta.env.DEV
     ? lazy(() => import("./design-system/styleguide/StyleguidePage"))
@@ -18,7 +19,9 @@ function AppRoutes(){
     return (
         <BrowserRouter>
         <Routes>
-            <Route path="/" element={<ProtectedRoute><Feed/></ProtectedRoute>}/>
+            <Route element={<ProtectedRoute><AppShell/></ProtectedRoute>}>
+                <Route path="/" element={<Feed/>}/>
+            </Route>
             <Route path="/login" element={<PublicOnlyRoute><Login/></PublicOnlyRoute>}/>
             <Route path="/register" element={<PublicOnlyRoute><Register/></PublicOnlyRoute>}/>
             <Route path="create-post" element={<ProtectedRoute><CreatePost/></ProtectedRoute>}/>

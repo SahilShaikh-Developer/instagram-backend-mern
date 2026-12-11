@@ -7,6 +7,7 @@ const IconButton = ({
   pressed,
   type = "button",
   className = "",
+  ref,
   children,
   ...rest
 }) => {
@@ -29,6 +30,7 @@ const IconButton = ({
 
   return (
     <button
+      ref={ref}
       type={type}
       aria-label={ariaLabel}
       aria-pressed={pressed !== undefined ? Boolean(pressed) : undefined}

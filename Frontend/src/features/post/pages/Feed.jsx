@@ -4,7 +4,7 @@ import "../style/feed.scss"
 import Post from "../components/Post";
 import { usePost } from "../hooks/use.post";
 import { useAuth } from "../../auth/hooks/useAuth";
-import Nav from "../../shared/components/Nav";
+import { Button } from "../../../design-system";
 
 
 
@@ -90,18 +90,29 @@ const Feed = () => {
 
   if (error) {
     return (
-      <main className="feed-page">
-        <Nav />
-        <p>{error}</p>
-        <button type="button" onClick={handleRetry} className="button primary-button">
-          Try again
-        </button>
-      </main>
+      <div className="ds-feed-page">
+        <div className="ds-feed">
+          <div className="ds-surface ds-feed-state">
+            <p className="ds-feed-error">{error}</p>
+            <Button type="button" variant="secondary" onClick={handleRetry}>
+              Try again
+            </Button>
+          </div>
+        </div>
+      </div>
     )
   }
 
   if (loading || !feed) {
-    return (<main><h1>Feed is loading....</h1></main>)
+    return (
+      <div className="ds-feed-page">
+        <div className="ds-feed">
+          <div className="ds-feed-loading">
+            <p className="ds-feed-muted">Feed is loading....</p>
+          </div>
+        </div>
+      </div>
+    )
   }
 
 
@@ -115,23 +126,21 @@ const Feed = () => {
 
 
   return (
-    <main className="feed-page">
-      <Nav />
-      <div className="feed">
+    <div className="ds-feed-page">
+      <div className="ds-feed">
         {mode === "explore" && (
-          <div className="feed-explore-note">
+          <div className="ds-surface ds-feed-explore-note">
             <p>
               {"You're not following anyone with posts yet, so you're seeing posts from everyone. Follow someone to personalize your feed."}
             </p>
-            <Link to="/search">Find people</Link>
+            <Link className="ds-feed-inline-link" to="/search">Find people</Link>
           </div>
         )}
         {feed.length === 0 && nextCursor === null ? (
-          <div className="feed-end-text">
-            <p>No posts yet</p>
+          <div className="ds-surface ds-feed-state">
+            <p className="ds-feed-muted">No posts yet</p>
             <Link
-              className="button primary-button"
-              style={{ textDecoration: "none" }}
+              className="ds-btn ds-btn--primary ds-btn--md"
               to="/create-post"
             >
               Create the first post
@@ -140,33 +149,33 @@ const Feed = () => {
         ) : (
           <>
             {feed.length > 0 && (
-              <div className="posts">
+              <div className="ds-posts">
                 {feed.map(post => {
                   return <Post key={post._id} user={post.user} post={post} onToggleLike={handleToggleLike} onToggleFollow={handleToggleFollow} onDeletePost={handleDeletePost} currentUsername={user?.username} />
                 })}
               </div>
             )}
             {nextCursor !== null ? (
-              <div className="feed-load-more">
-                <button
+              <div className="ds-feed-load-more">
+                <Button
                   type="button"
-                  className="button primary-button"
+                  variant="secondary"
                   disabled={loadingMore}
                   onClick={handleLoadMoreClick}
                 >
                   {loadingMore ? "Loading..." : "Load more"}
-                </button>
+                </Button>
                 {loadMoreError && (
-                  <p className="feed-end-text error">{loadMoreError}</p>
+                  <p className="ds-feed-error">{loadMoreError}</p>
                 )}
               </div>
             ) : (
-              <p className="feed-end-text">{"You're all caught up"}</p>
+              <p className="ds-feed-end-text">{"You're all caught up"}</p>
             )}
           </>
         )}
       </div>
-    </main>
+    </div>
   );
 };
 

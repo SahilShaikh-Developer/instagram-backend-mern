@@ -16,4 +16,5 @@ export {
   Close,
   Check,
   Alert,
+  LogOut,
 } from "./icons";
