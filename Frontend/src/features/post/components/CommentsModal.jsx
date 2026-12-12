@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef } from "react";
 import CommentItem from "./CommentItem";
 import "../style/comments.scss";
+import { Button, Modal, TextField } from "../../../design-system";
 
 const CommentsModal = ({
   open,
@@ -23,61 +23,24 @@ const CommentsModal = ({
   onClose,
   triggerRef,
 }) => {
-  const titleId = useId();
-  const dialogRef = useRef(null);
   const inputRef = useRef(null);
-  const wasOpenRef = useRef(false);
+  const didAutoFocusInputRef = useRef(false);
 
   useEffect(() => {
     if (!open) {
+      didAutoFocusInputRef.current = false;
       return;
     }
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open, onClose]);
-
-  useEffect(() => {
-    if (open) {
-      wasOpenRef.current = true;
-      if (status === "success" && inputRef.current) {
+    if (status === "success" && !didAutoFocusInputRef.current && inputRef.current) {
+      didAutoFocusInputRef.current = true;
+      const dialogEl = inputRef.current.closest('[role="dialog"]');
+      const active = document.activeElement;
+      if (active === document.body || (dialogEl && active === dialogEl)) {
         inputRef.current.focus();
-      } else if (dialogRef.current) {
-        dialogRef.current.focus();
       }
-      return;
     }
-
-    if (wasOpenRef.current) {
-      wasOpenRef.current = false;
-      triggerRef?.current?.focus();
-    }
-  }, [open, status, triggerRef]);
-
-  if (!open) {
-    return null;
-  }
+  }, [open, status]);
 
   const trimmedLength = text.trim().length;
   const isSubmitDisabled = trimmedLength === 0 || trimmedLength > 300 || posting;
@@ -87,116 +50,97 @@ const CommentsModal = ({
     submit();
   };
 
-  return createPortal(
-    <div
-      className="comments-backdrop"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={`Comments (${count})`}
+      size="md"
+      returnFocusRef={triggerRef}
+      initialFocusRef={inputRef}
+      closeLabel="Close comments"
     >
-      <div
-        ref={dialogRef}
-        className="comments-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-      >
-        <header className="comments-header">
-          <h2 id={titleId} className="comments-title">
-            Comments ({count})
-          </h2>
-          <button
-            type="button"
-            className="comments-close-btn"
-            aria-label="Close comments"
-            onClick={onClose}
-          >
-            ×
-          </button>
-        </header>
+      <div className="ds-comments">
+        {status === "loading" && (
+          <p className="ds-comments-status">Loading comments...</p>
+        )}
 
-        <div className="comments-body">
-          {status === "loading" && (
-            <p className="comments-status">Loading comments...</p>
-          )}
+        {status === "error" && (
+          <div className="ds-comments-error-state">
+            <p className="ds-comments-error">{error}</p>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={retry}
+            >
+              Try again
+            </Button>
+          </div>
+        )}
 
-          {status === "error" && (
-            <div className="comments-error-state">
-              <p className="comments-error">{error}</p>
-              <button
-                type="button"
-                className="comments-btn-primary"
-                onClick={retry}
-              >
-                Try again
-              </button>
-            </div>
-          )}
+        {status === "success" && (
+          <>
+            <form className="ds-comments-form" onSubmit={handleFormSubmit}>
+              <TextField
+                ref={inputRef}
+                label="Add a comment"
+                className="ds-comments-field"
+                multiline
+                rows={2}
+                maxLength={300}
+                placeholder="Add a comment..."
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                counter={`${text.length}/300`}
+                error={postError || undefined}
+              />
+              <div className="ds-comments-form-actions">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  disabled={isSubmitDisabled}
+                >
+                  {posting ? "Posting..." : "Post"}
+                </Button>
+              </div>
+            </form>
 
-          {status === "success" && (
-            <>
-              <form className="comments-form" onSubmit={handleFormSubmit}>
-                <textarea
-                  ref={inputRef}
-                  className="comments-input"
-                  rows={2}
-                  maxLength={300}
-                  aria-label="Add a comment"
-                  placeholder="Add a comment..."
-                  value={text}
-                  onChange={(event) => setText(event.target.value)}
-                />
-                <div className="comments-form-footer">
-                  <span className="comments-counter">{text.length}/300</span>
-                  <button
-                    type="submit"
-                    className="comments-btn-primary"
-                    disabled={isSubmitDisabled}
-                  >
-                    {posting ? "Posting..." : "Post"}
-                  </button>
-                </div>
-                {postError && <p className="comments-error">{postError}</p>}
-              </form>
+            {comments.length === 0 && nextCursor === null ? (
+              <p className="ds-comments-empty">No comments yet</p>
+            ) : (
+              <ul className="ds-comments-list">
+                {comments.map((comment) => (
+                  <CommentItem
+                    key={comment._id}
+                    comment={comment}
+                    onDelete={remove}
+                  />
+                ))}
+              </ul>
+            )}
 
-              {comments.length === 0 && nextCursor === null ? (
-                <p className="comments-empty">No comments yet</p>
-              ) : (
-                <ul className="comments-list">
-                  {comments.map((comment) => (
-                    <CommentItem
-                      key={comment._id}
-                      comment={comment}
-                      onDelete={remove}
-                    />
-                  ))}
-                </ul>
-              )}
-
-              {nextCursor !== null && (
-                <div className="comments-load-more">
-                  <button
-                    type="button"
-                    className="comments-btn-primary"
-                    disabled={loadingMore}
-                    onClick={loadMore}
-                  >
-                    {loadingMore ? "Loading..." : "Load more comments"}
-                  </button>
-                  {loadMoreError && (
-                    <p className="comments-error">{loadMoreError}</p>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-        </div>
+            {nextCursor !== null && (
+              <div className="ds-comments-load-more">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={loadingMore}
+                  onClick={loadMore}
+                >
+                  {loadingMore ? "Loading..." : "Load more comments"}
+                </Button>
+                {loadMoreError && (
+                  <p className="ds-comments-error">{loadMoreError}</p>
+                )}
+              </div>
+            )}
+          </>
+        )}
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 };
 

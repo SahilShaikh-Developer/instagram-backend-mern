@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { Avatar, Button } from "../../../design-system";
 
 const CommentItem = ({ comment, onDelete }) => {
   const [deleting, setDeleting] = useState(false);
@@ -47,43 +48,46 @@ const CommentItem = ({ comment, onDelete }) => {
   };
 
   return (
-    <li className="comment-item">
-      <div className="comment-item-header">
-        {comment.user ? (
-          <Link
-            className="comment-author-link"
-            to={`/profile/${encodeURIComponent(comment.user.username)}`}
-          >
-            <img
-              className="comment-avatar"
-              src={comment.user.profileImage}
-              alt={`${comment.user.username}'s avatar`}
-            />
-            <span className="comment-username">{comment.user.username}</span>
-          </Link>
-        ) : (
-          <span className="comment-author-deleted">Deleted user</span>
-        )}
-        <div className="comment-meta">
-          <time className="comment-time" dateTime={comment.createdAt}>
+    <li className="ds-comment-item">
+      <div className="ds-comment-item__header">
+        <div className="ds-comment-author">
+          {comment.user ? (
+            <Link
+              className="ds-comment-author-link"
+              to={`/profile/${encodeURIComponent(comment.user.username)}`}
+            >
+              <Avatar
+                size="xs"
+                src={comment.user.profileImage}
+                alt={`${comment.user.username}'s avatar`}
+                name={comment.user.username}
+              />
+              <span className="ds-comment-username">{comment.user.username}</span>
+            </Link>
+          ) : (
+            <span className="ds-comment-author-deleted">Deleted user</span>
+          )}
+          <time className="ds-comment-time" dateTime={comment.createdAt}>
             {comment.createdAt
               ? new Date(comment.createdAt).toLocaleString()
               : ""}
           </time>
-          {comment.canDelete && (
-            <button
-              type="button"
-              className="comment-delete-btn"
-              disabled={deleting}
-              onClick={handleDeleteClick}
-            >
-              {deleting ? "Deleting..." : "Delete"}
-            </button>
-          )}
         </div>
+        {comment.canDelete && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="ds-comment-delete-btn"
+            disabled={deleting}
+            onClick={handleDeleteClick}
+          >
+            {deleting ? "Deleting..." : "Delete"}
+          </Button>
+        )}
       </div>
-      <p className="comment-text">{comment.text}</p>
-      {deleteError && <p className="comment-delete-error">{deleteError}</p>}
+      <p className="ds-comment-text">{comment.text}</p>
+      {deleteError && <p className="ds-comment-error">{deleteError}</p>}
     </li>
   );
 };

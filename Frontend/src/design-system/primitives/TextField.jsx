@@ -11,6 +11,7 @@ const TextField = ({
   className = "",
   rows = 3,
   type = "text",
+  ref,
   ...rest
 }) => {
   const generatedId = useId();
@@ -40,6 +41,7 @@ const TextField = ({
 
       {multiline ? (
         <textarea
+          ref={ref}
           id={fieldId}
           rows={rows}
           disabled={disabled}
@@ -50,6 +52,7 @@ const TextField = ({
         />
       ) : (
         <input
+          ref={ref}
           id={fieldId}
           type={type}
           disabled={disabled}

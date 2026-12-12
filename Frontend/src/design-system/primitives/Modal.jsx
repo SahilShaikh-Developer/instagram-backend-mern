@@ -9,6 +9,8 @@ const Modal = ({
   title,
   size = "md",
   returnFocusRef,
+  initialFocusRef,
+  closeLabel = "Close modal",
   children,
 }) => {
   const titleId = useId();
@@ -55,7 +57,8 @@ const Modal = ({
             : null;
         wasOpenRef.current = true;
       }
-      dialogRef.current?.focus();
+      const focusTarget = initialFocusRef?.current || dialogRef.current;
+      focusTarget?.focus();
       return;
     }
 
@@ -65,7 +68,7 @@ const Modal = ({
       previousFocusRef.current = null;
       target?.focus?.();
     }
-  }, [open, returnFocusRef]);
+  }, [open, initialFocusRef, returnFocusRef]);
 
   if (!open) {
     return null;
@@ -97,7 +100,7 @@ const Modal = ({
           <IconButton
             variant="ghost"
             size="sm"
-            aria-label="Close modal"
+            aria-label={closeLabel}
             onClick={onClose}
           >
             <Close size={18} />
